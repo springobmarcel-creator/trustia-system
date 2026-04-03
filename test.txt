@@ -1,0 +1,102 @@
+hallo
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Bewertung</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f5f7fb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  text-align: center;
+  width: 350px;
+}
+
+.stars span {
+  font-size: 30px;
+  cursor: pointer;
+  color: lightgray;
+}
+
+.stars .active {
+  color: gold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>Wie war deine Erfahrung?</h2>
+
+  <div class="stars" id="stars">
+    <span data-value="1">★</span>
+    <span data-value="2">★</span>
+    <span data-value="3">★</span>
+    <span data-value="4">★</span>
+    <span data-value="5">★</span>
+  </div>
+
+  <textarea id="comment" placeholder="Dein Feedback..." style="width:100%; margin-top:10px;"></textarea>
+
+  <button onclick="submitReview()" style="margin-top:10px;">Bewertung absenden</button>
+</div>
+
+<script>
+let rating = 0;
+
+const stars = document.querySelectorAll(".stars span");
+
+stars.forEach((star, index) => {
+  star.addEventListener("click", () => {
+    rating = index + 1;
+
+    stars.forEach(s => s.classList.remove("active"));
+
+    for (let i = 0; i < rating; i++) {
+      stars[i].classList.add("active");
+    }
+  });
+});
+
+async function submitReview() {
+  const comment = document.getElementById("comment").value;
+
+  const res = await fetch("http://127.0.0.1:8000/review", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      rating: rating,
+      comment: comment,
+      business_id: 1
+    })
+  });
+
+  const data = await res.json();
+
+  if (data.redirect) {
+    window.location.href = data.url;
+  } else {
+    alert("Feedback gespeichert 👍");
+  }
+}
+</script>
+
+</body>
+</html>
+
+
